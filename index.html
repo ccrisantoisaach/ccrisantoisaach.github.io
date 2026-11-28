@@ -1,0 +1,587 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRED al día</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: cabecera, fichas de semáforo por familia, tarjetas de familia con sus personas, agenda por hora e indicadores. */
+:root{
+  --bg:#f2f6f7; --panel:#ffffff; --fg:#14232b; --muted:#566972; --line:#d5dee2;
+  --accent:#0f6e7d; --accent-ink:#ffffff; --accent-soft:#dff0f2;
+  --ok:#17794a; --ok-soft:#e1f3e9; --warn:#855600; --warn-soft:#fdf0cf; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --f-head:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e171b; --panel:#16232a; --fg:#e8f0f3; --muted:#94a8b1; --line:#263841;
+    --accent:#4cc1d1; --accent-ink:#06222a; --accent-soft:#12323a;
+    --ok:#4cc38a; --ok-soft:#12281e; --warn:#e8b64a; --warn-soft:#2f2610; --bad:#f0776f; --bad-soft:#331b19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e171b; --panel:#16232a; --fg:#e8f0f3; --muted:#94a8b1; --line:#263841;
+  --accent:#4cc1d1; --accent-ink:#06222a; --accent-soft:#12323a;
+  --ok:#4cc38a; --ok-soft:#12281e; --warn:#e8b64a; --warn-soft:#2f2610; --bad:#f0776f; --bad-soft:#331b19;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--f-body); font-size:15px; line-height:1.5;
+  padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap{max-width:900px;margin:0 auto;display:grid;gap:18px}
+.stack{display:grid;gap:14px}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,40px);letter-spacing:-.01em}
+h2{font-size:18px}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);margin-top:8px;max-width:62ch}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:12px 14px;text-align:left;cursor:pointer;display:grid;gap:2px}
+.tile b{font-family:var(--f-head);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted);font-weight:500}
+.tile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tile.rojo b{color:var(--bad)} .tile.amarillo b{color:var(--warn)} .tile.verde b{color:var(--ok)}
+.sumline{color:var(--muted);font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=search]{flex:1 1 220px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:6px 10px;font-size:13px}
+
+.list{display:grid;gap:12px}
+.fam{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fam-head{padding:12px 14px;display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.code{font-family:var(--f-head);font-weight:700;font-size:19px;margin-right:6px}
+.meta{color:var(--muted);font-size:13px}
+.members{display:grid}
+.fam-toggle{background:none;border:0;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;padding:0;flex:1 1 240px;min-width:0}
+.chev{display:inline-block;width:16px;color:var(--muted);transition:transform .15s}
+.fam-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.meta.sub{display:block}
+a.btn{display:inline-block;text-decoration:none;color:var(--fg)}
+a.btn.primary{color:var(--accent-ink)}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+.mem{padding:12px 14px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) auto;gap:8px 16px;align-items:center;border-top:1px solid var(--line)}
+.mem:first-child{border-top:0}
+@media (max-width:680px){.mem{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start!important}}
+.mname{font-family:var(--f-head);font-weight:700;font-size:16px}
+.when{font-size:14px;min-width:0}
+.when small{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.rojo{background:var(--bad-soft);color:var(--bad)}
+.pill.amarillo{background:var(--warn-soft);color:var(--warn)}
+.pill.verde{background:var(--ok-soft);color:var(--ok)}
+.tag{font-size:12px;color:var(--ok);font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:20px;color:var(--muted);text-align:center}
+
+.panel{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:16px;display:grid;gap:10px}
+.panel textarea{width:100%;min-height:170px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;min-width:0}
+label.f input,label.f select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--fg);width:100%;min-width:0}
+details.add{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+details.add summary{cursor:pointer;padding:12px 14px;font-weight:600}
+details.add .inner{padding:0 14px 14px;display:grid;gap:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.status{color:var(--ok);font-size:13px;font-weight:600;min-height:20px}
+
+.daybar{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.daybar label.f{flex:0 1 190px}
+.slot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+@media (max-width:520px){.slot{grid-template-columns:minmax(0,1fr)}}
+.stime{font-family:var(--f-head);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.sitems{display:grid;gap:8px;min-width:0}
+.sitem{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start}
+.card .big{font-family:var(--f-head);font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.card .formula{font-size:13px;color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>div{height:100%;background:var(--accent)}
+.kind{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--accent)}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:14px}
+.checks input{width:18px;height:18px;accent-color:var(--accent)}
+footer{color:var(--muted);font-size:13px;max-width:70ch}
+</style>
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Centro de Salud de Monsefú · Servicio CRED</div>
+    <h1>CRED al día</h1>
+    <p class="lead">Sigue a cada familia y a cada persona dentro de ella, con su cita a una hora exacta. Ve a quién recordar y a quién buscar esta semana.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="t-seg" aria-selected="true" aria-controls="v-seg">Familias</button>
+    <button role="tab" id="t-age" aria-selected="false" aria-controls="v-age">Agenda por hora</button>
+    <button role="tab" id="t-ind" aria-selected="false" aria-controls="v-ind">Indicadores</button>
+  </nav>
+
+  <section id="v-seg" class="stack" role="tabpanel" aria-labelledby="t-seg">
+    <div class="tiles" id="tiles"></div>
+    <p class="sumline" id="sumline"></p>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Buscar familia, zona o iniciales" aria-label="Buscar familia, zona o iniciales" autocomplete="off">
+      <button class="btn" id="exp-all" type="button">Expandir todo</button>
+      <button class="btn" id="col-all" type="button">Contraer todo</button>
+      <button class="btn" id="reset" type="button">Restaurar ejemplos</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <div id="panel"></div>
+    <div class="list" id="list"></div>
+    <details class="add" id="addbox">
+      <summary>Agregar una familia</summary>
+      <div class="inner">
+        <div class="fields">
+          <label class="f" for="nf-code">Código de la familia<input id="nf-code" maxlength="12" placeholder="F-007" autocomplete="off"></label>
+          <label class="f" for="nf-zone">Zona o sector (opcional)<input id="nf-zone" maxlength="20" placeholder="Zona A" autocomplete="off"></label>
+          <label class="f" for="nf-phone">WhatsApp del cuidador (opcional)<input id="nf-phone" type="tel" inputmode="tel" maxlength="16" placeholder="987 654 321" autocomplete="off"></label>
+        </div>
+        <h3>Primera persona de la familia</h3>
+        <div id="nf-box"></div>
+        <p class="meta">Usa iniciales, no el nombre completo. Después puedes agregar más personas a la familia.</p>
+        <div class="err" id="nf-err" role="alert"></div>
+        <div class="row"><button class="btn primary" id="nf-add" type="button">Agregar familia</button></div>
+      </div>
+    </details>
+  </section>
+
+  <section id="v-age" class="stack" role="tabpanel" aria-labelledby="t-age" hidden>
+    <div class="daybar">
+      <button class="btn" id="day-prev" type="button" aria-label="Día anterior">‹ Anterior</button>
+      <label class="f" for="day">Día<input id="day" type="date"></label>
+      <button class="btn" id="day-next" type="button" aria-label="Día siguiente">Siguiente ›</button>
+      <button class="btn" id="day-today" type="button">Hoy</button>
+    </div>
+    <p class="sumline" id="age-sum"></p>
+    <div class="list" id="age-list"></div>
+  </section>
+
+  <section id="v-ind" class="stack" role="tabpanel" aria-labelledby="t-ind" hidden>
+    <div id="ind" class="cards"></div>
+    <div class="card">
+      <h2>Recursos del servicio</h2>
+      <p class="formula">Marca lo que ya tienes. Alimenta el indicador de estructura.</p>
+      <div class="checks" id="res"></div>
+    </div>
+  </section>
+
+<script>
+(function(){
+  var KEY='cred-al-dia-v2';
+  function $(s){return document.querySelector(s)}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function pad(n){return ('0'+n).slice(-2)}
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)}
+  function today(){var d=new Date();d.setHours(12,0,0,0);return d}
+  function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+  function dayDiff(s){return Math.round((parse(s)-today())/864e5)}
+  function dt(m){var d=m.next.split('-'),t=(m.time||'00:00').split(':');return new Date(+d[0],+d[1]-1,+d[2],+t[0],+t[1])}
+  function mins(m){return Math.round((dt(m)-new Date())/60000)}
+  function byDt(a,b){return dt(a)-dt(b)}
+  function fmtTime(t){var p=t.split(':');return new Date(2000,0,1,+p[0],+p[1]).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',hour12:true})}
+  function fmtDay(s){return parse(s).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})}
+  function fmtLong(s){return parse(s).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})}
+  var uidN=0;
+  function uid(){uidN++;return 'm'+Date.now().toString(36)+uidN}
+
+  function st(m){var x=mins(m);return x<0?'rojo':(x<=7*1440?'amarillo':'verde')}
+  var order={rojo:0,amarillo:1,verde:2};
+  function label(s){return s==='rojo'?'Rojo':s==='amarillo'?'Amarillo':'Verde'}
+  function famStatus(f){
+    var w='verde';
+    f.members.forEach(function(m){var s=st(m);if(order[s]<order[w])w=s});
+    return w;
+  }
+  function normPhone(v){var d=String(v||'').replace(/\D/g,'');if(d.length===11&&d.indexOf('51')===0)d=d.slice(2);return d}
+  function phoneOk(d){return /^9\d{8}$/.test(d)}
+  function fmtPhone(d){return d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6)}
+  function waHref(p,t){return 'https://wa.me/51'+p+'?text='+encodeURIComponent(t)}
+  function ageText(m){
+    var u=m.unit==='meses'?(m.age===1?'mes':'meses'):(m.age===1?'año':'años');
+    return m.age+' '+u;
+  }
+  function relText(m){
+    var x=mins(m);
+    if(x<0){
+      var a=-x;
+      if(a<60)return 'Venció hace '+a+' min';
+      if(a<1440){var h=Math.floor(a/60);return 'Venció hace '+h+(h===1?' hora':' horas')}
+      var d=Math.floor(a/1440);return 'Venció hace '+d+(d===1?' día':' días');
+    }
+    if(x<60)return 'Empieza en '+x+' min';
+    var dd=dayDiff(m.next);
+    if(dd===0)return 'Hoy a las '+fmtTime(m.time);
+    if(dd===1)return 'Mañana a las '+fmtTime(m.time);
+    return 'En '+dd+' días';
+  }
+
+  function seed(){
+    var T=today();
+    function m(label,age,unit,motivo,off,time,rem){return {id:uid(),label:label,age:age,unit:unit,motivo:motivo,next:iso(addDays(T,off)),time:time,reminded:!!rem}}
+    return {
+      fams:[
+        {id:'F-001',zone:'Zona A',members:[m('J.P.',4,'meses','CRED + vacuna',-3,'09:00'),m('L.P.',2,'años','CRED',-3,'09:30')]},
+        {id:'F-002',zone:'Zona B',members:[m('M.R.',3,'años','CRED',1,'10:00',true),m('A.R.',8,'meses','Vacuna',1,'10:30',true)]},
+        {id:'F-003',zone:'Zona A',members:[m('C.T.',14,'meses','CRED',-1,'11:00'),m('S.T.',4,'años','CRED',12,'08:30')]},
+        {id:'F-004',zone:'Zona C',members:[m('D.Q.',6,'meses','CRED',20,'08:30'),m('E.Q.',2,'años','CRED',20,'09:00'),m('N.Q.',9,'meses','Vacuna',6,'15:00')]},
+        {id:'F-005',zone:'Zona B',members:[m('V.G.',11,'meses','CRED + vacuna',33,'08:00')]},
+        {id:'F-006',zone:'Zona C',members:[m('H.S.',2,'meses','CRED + vacuna',1,'08:30'),m('K.S.',3,'años','CRED',1,'09:00')]}
+      ],
+      recovered:0,base:'',res:{lista:true,celular:false,formato:true,resp:false}
+    };
+  }
+  function valid(p){
+    return p&&Array.isArray(p.fams)&&p.fams.every(function(f){
+      return f&&f.id&&Array.isArray(f.members)&&f.members.every(function(m){return m&&m.id&&m.next&&m.time});
+    });
+  }
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(valid(p)){p.recovered=p.recovered||0;p.base=p.base||'';p.res=p.res||{};return p}}}catch(e){}
+    return seed();
+  }
+  var S=load();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function firstDay(){
+    var t=iso(today()),best=null;
+    S.fams.forEach(function(f){f.members.forEach(function(m){if(m.next>=t&&(best===null||m.next<best))best=m.next})});
+    return best||t;
+  }
+  var ui={filter:'todos',q:'',panel:null,day:firstDay(),collapsed:{}};
+  function initCollapsed(){ui.collapsed={};S.fams.forEach(function(f){if(famStatus(f)==='verde')ui.collapsed[f.id]=true})}
+  initCollapsed();
+
+  function findFam(id){return S.fams.filter(function(f){return f.id===id})[0]}
+  function findMem(f,id){return f?f.members.filter(function(m){return m.id===id})[0]:null}
+  function allMembers(){var a=[];S.fams.forEach(function(f){f.members.forEach(function(m){a.push(m)})});return a}
+  function flash(t){
+    var el=$('#status');el.textContent=t;
+    setTimeout(function(){if(el.textContent===t)el.textContent=''},3500);
+  }
+
+  function personFields(p){
+    return '<div class="fields">'+
+      '<label class="f" for="'+p+'-label">Persona (iniciales)<input id="'+p+'-label" maxlength="10" placeholder="J.P." autocomplete="off"></label>'+
+      '<label class="f" for="'+p+'-age">Edad<input id="'+p+'-age" type="number" min="0" max="110" placeholder="8"></label>'+
+      '<label class="f" for="'+p+'-unit">Unidad<select id="'+p+'-unit"><option>meses</option><option>años</option></select></label>'+
+      '<label class="f" for="'+p+'-motivo">Pendiente<select id="'+p+'-motivo"><option>CRED</option><option>Vacuna</option><option>CRED + vacuna</option><option>Otro control</option></select></label>'+
+      '<label class="f" for="'+p+'-next">Fecha de la cita<input id="'+p+'-next" type="date"></label>'+
+      '<label class="f" for="'+p+'-time">Hora de la cita<input id="'+p+'-time" type="time" step="900" value="09:00"></label></div>';
+  }
+  function readPerson(p){
+    var label=$('#'+p+'-label').value.trim().toUpperCase(),age=$('#'+p+'-age').value,unit=$('#'+p+'-unit').value,
+      motivo=$('#'+p+'-motivo').value,next=$('#'+p+'-next').value,time=$('#'+p+'-time').value;
+    if(!label)return {error:'Escribe las iniciales de la persona.'};
+    if(age===''||+age<0)return {error:'Escribe la edad.'};
+    if(unit==='meses'&&+age>60)return {error:'Para más de 60 meses usa años.'};
+    if(!next)return {error:'Elige la fecha de la cita.'};
+    if(!time)return {error:'Elige la hora de la cita.'};
+    return {m:{id:uid(),label:label,age:+age,unit:unit,motivo:motivo,next:next,time:time,reminded:false}};
+  }
+
+  function queTxt(mo){return mo==='Vacuna'?'la vacuna':mo==='CRED'?'el control de crecimiento y desarrollo':mo==='CRED + vacuna'?'el control de crecimiento y las vacunas':'un control'}
+  function famMsg(f){
+    var due=f.members.filter(function(m){return st(m)!=='verde'});
+    var use=due.length?due:f.members;
+    var lines=use.slice().sort(byDt).map(function(m){
+      if(mins(m)<0)return '• '+m.label+': tiene pendiente '+queTxt(m.motivo)+' (estaba programado el '+fmtLong(m.next)+'). ¿Lo reprogramamos esta semana?';
+      return '• '+m.label+': '+queTxt(m.motivo)+', el '+fmtLong(m.next)+' a las '+fmtTime(m.time)+'.';
+    });
+    return {ids:use.map(function(m){return m.id}),
+      text:'Buenos días. Le escribimos del Centro de Salud de Monsefú para recordarle las citas de su familia:\n'+lines.join('\n')+'\nSi no puede asistir, avísenos y reprogramamos. Cuidar sus controles es cuidar su futuro.'};
+  }
+
+  function famCounts(){
+    var c={todos:S.fams.length,rojo:0,amarillo:0,verde:0};
+    S.fams.forEach(function(f){c[famStatus(f)]++});return c;
+  }
+  function renderTiles(){
+    var c=famCounts();
+    var defs=[['todos','Familias'],['rojo','Rojo · buscar'],['amarillo','Amarillo · por vencer'],['verde','Verde · al día']];
+    $('#tiles').innerHTML=defs.map(function(d){
+      return '<button class="tile '+d[0]+'" type="button" data-f="'+d[0]+'" aria-pressed="'+(ui.filter===d[0])+'"><b>'+c[d[0]]+'</b><span>'+d[1]+'</span></button>';
+    }).join('');
+    var ms=allMembers(),rojos=ms.filter(function(m){return st(m)==='rojo'}).length;
+    $('#sumline').textContent=S.fams.length?
+      S.fams.length+(S.fams.length===1?' familia':' familias')+' y '+ms.length+(ms.length===1?' persona':' personas')+' en la lista. '+rojos+(rojos===1?' persona tiene':' personas tienen')+' la cita vencida.':
+      'Aún no hay familias en la lista.';
+  }
+  function famHtml(f){
+    var ws=famStatus(f),ms=f.members.slice().sort(byDt),n=f.members.length;
+    var open=!ui.collapsed[f.id],nx=ms[0];
+    return '<article class="fam"><div class="fam-head"><button class="fam-toggle" type="button" data-act="toggle" data-fam="'+esc(f.id)+'" aria-expanded="'+open+'"><span class="chev" aria-hidden="true">▸</span><span><span class="code">'+esc(f.id)+'</span><span class="pill '+ws+'">'+label(ws)+'</span>'+
+      '<span class="meta sub">'+(f.zone?esc(f.zone)+' · ':'')+n+(n===1?' persona':' personas')+' · primera cita: '+fmtDay(nx.next)+', '+fmtTime(nx.time)+'</span><span class="meta sub">'+(f.phone?'WhatsApp '+fmtPhone(f.phone):'Sin número de WhatsApp')+'</span></span></button>'+
+      '<div class="acts"><button class="btn small primary" type="button" data-act="rem-fam" data-fam="'+esc(f.id)+'">Recordar a la familia</button>'+
+      '<button class="btn small" type="button" data-act="phone" data-fam="'+esc(f.id)+'">'+(f.phone?'Editar WhatsApp':'Agregar WhatsApp')+'</button>'+
+      '<button class="btn small" type="button" data-act="addp" data-fam="'+esc(f.id)+'">Agregar persona</button>'+
+      '<button class="btn small" type="button" data-act="delf" data-fam="'+esc(f.id)+'">Quitar familia</button></div></div>'+
+      '<div class="members"'+(open?'':' hidden')+'>'+ms.map(function(m){
+        var s=st(m);
+        return '<div class="mem"><div><div class="mname">'+esc(m.label)+'</div><div class="meta">'+esc(ageText(m))+' · '+esc(m.motivo)+'</div></div>'+
+          '<div class="when"><span class="pill '+s+'">'+label(s)+'</span> '+relText(m)+'<small>'+fmtDay(m.next)+' · '+fmtTime(m.time)+(m.reminded?' · <span class="tag">Recordatorio enviado</span>':'')+'</small></div>'+
+          '<div class="acts"><button class="btn small" type="button" data-act="att" data-fam="'+esc(f.id)+'" data-mem="'+esc(m.id)+'">Asistió</button>'+
+          '<button class="btn small" type="button" data-act="resched" data-fam="'+esc(f.id)+'" data-mem="'+esc(m.id)+'">Reprogramar</button>'+
+          '<button class="btn small" type="button" data-act="delm" data-fam="'+esc(f.id)+'" data-mem="'+esc(m.id)+'" aria-label="Quitar a '+esc(m.label)+'">Quitar</button></div></div>';
+      }).join('')+'</div></article>';
+  }
+  function renderList(){
+    var q=ui.q.trim().toLowerCase();
+    var items=S.fams.filter(function(f){
+      if(ui.filter!=='todos'&&famStatus(f)!==ui.filter)return false;
+      if(!q)return true;
+      var qd=q.replace(/\D/g,'');
+      return f.id.toLowerCase().indexOf(q)>-1||(f.zone||'').toLowerCase().indexOf(q)>-1||(qd.length>2&&(f.phone||'').indexOf(qd)>-1)||
+        f.members.some(function(m){return m.label.toLowerCase().indexOf(q)>-1});
+    });
+    items.sort(function(a,b){
+      var sa=famStatus(a),sb=famStatus(b);
+      if(sa!==sb)return order[sa]-order[sb];
+      return dt(a.members.slice().sort(byDt)[0])-dt(b.members.slice().sort(byDt)[0]);
+    });
+    if(!items.length){
+      $('#list').innerHTML='<div class="empty">'+(S.fams.length?'Ninguna familia coincide con este filtro.':'Agrega la primera familia con el botón de abajo.')+'</div>';
+      return;
+    }
+    $('#list').innerHTML=items.map(famHtml).join('');
+  }
+
+  function renderPanel(){
+    var box=$('#panel'),p=ui.panel;
+    if(!p){box.innerHTML='';return}
+    var f=findFam(p.fam),m=p.mem?findMem(f,p.mem):null;
+    if(!f||(p.mem&&!m)){ui.panel=null;box.innerHTML='';return}
+    if(p.type==='compose'){
+      var r=famMsg(f);p.ids=r.ids;
+      box.innerHTML='<div class="panel"><h2>Recordatorio para la familia '+esc(f.id)+'</h2>'+
+        '<p class="meta">Un solo mensaje con las citas y la hora de cada persona. Cópialo para WhatsApp o léelo en la llamada; puedes editarlo antes.</p>'+
+        '<textarea id="msg" aria-label="Mensaje de recordatorio">'+esc(r.text)+'</textarea>'+
+        (f.phone?'<div class="row"><a class="btn primary" id="wa-link" href="'+waHref(f.phone,r.text)+'" target="_blank" rel="noopener">Abrir WhatsApp de '+fmtPhone(f.phone)+'</a></div><p class="meta">Se abre el chat con el mensaje listo; tú decides si lo envías. Después marca el recordatorio como enviado.</p>':'<p class="meta">Esta familia no tiene número de WhatsApp. <button class="btn small" type="button" data-act="phone-from-compose">Agregar número</button></p>')+
+        '<div class="row"><button class="btn'+(f.phone?'':' primary')+'" type="button" data-act="copy">Copiar mensaje</button>'+
+        '<button class="btn" type="button" data-act="sent">Marcar como enviado</button>'+
+        '<button class="btn" type="button" data-act="close">Cerrar</button></div></div>';
+    }else if(p.type==='attend'||p.type==='resched'){
+      var isAtt=p.type==='attend';
+      var d=iso(addDays(today(),isAtt?30:1)),t=m.time||'09:00';
+      box.innerHTML='<div class="panel"><h2>'+(isAtt?'Registrar asistencia de ':'Reprogramar la cita de ')+esc(m.label)+' ('+esc(f.id)+')</h2>'+
+        '<div class="fields"><label class="f" for="s-next">'+(isAtt?'Próxima cita':'Nueva fecha')+'<input id="s-next" type="date" value="'+d+'" min="'+iso(today())+'"></label>'+
+        '<label class="f" for="s-time">Hora<input id="s-time" type="time" step="900" value="'+esc(t)+'"></label></div>'+
+        '<p class="meta">'+(isAtt?'La fecha sugerida es un ejemplo. Anota la que corresponda según el calendario de la persona.':'La cita vuelve a quedar programada y se borra el recordatorio anterior.')+'</p>'+
+        '<div class="err" id="s-err" role="alert"></div>'+
+        '<div class="row"><button class="btn primary" type="button" data-act="sched-ok">'+(isAtt?'Confirmar asistencia':'Guardar nueva cita')+'</button>'+
+        '<button class="btn" type="button" data-act="close">Cancelar</button></div></div>';
+    }else if(p.type==='phone'){
+      box.innerHTML='<div class="panel"><h2>WhatsApp de la familia '+esc(f.id)+'</h2>'+
+        '<label class="f" for="ph-num">Celular (9 dígitos)<input id="ph-num" type="tel" inputmode="tel" maxlength="16" placeholder="987 654 321" value="'+esc(f.phone?fmtPhone(f.phone):'')+'" autocomplete="off"></label>'+
+        '<p class="meta">Pide el consentimiento de la familia para escribirle. El número se guarda solo en este navegador. Déjalo vacío para quitarlo.</p>'+
+        '<div class="err" id="ph-err" role="alert"></div>'+
+        '<div class="row"><button class="btn primary" type="button" data-act="phone-ok">Guardar número</button>'+
+        '<button class="btn" type="button" data-act="close">Cancelar</button></div></div>';
+    }else if(p.type==='addp'){
+      box.innerHTML='<div class="panel"><h2>Agregar persona a la familia '+esc(f.id)+'</h2>'+personFields('ap')+
+        '<div class="err" id="ap-err" role="alert"></div>'+
+        '<div class="row"><button class="btn primary" type="button" data-act="addp-ok">Agregar persona</button>'+
+        '<button class="btn" type="button" data-act="close">Cancelar</button></div></div>';
+    }
+  }
+
+  var DAYS=[];
+  function renderAgenda(){
+    $('#day').value=ui.day;
+    var items=[];
+    S.fams.forEach(function(f){f.members.forEach(function(m){if(m.next===ui.day)items.push({f:f,m:m})})});
+    items.sort(function(a,b){return dt(a.m)-dt(b.m)});
+    var famsSet={};items.forEach(function(x){famsSet[x.f.id]=1});
+    var nf=Object.keys(famsSet).length;
+    $('#age-sum').textContent=fmtLong(ui.day)+': '+items.length+(items.length===1?' cita':' citas')+(items.length?' de '+nf+(nf===1?' familia.':' familias.'):'.');
+    if(!items.length){$('#age-list').innerHTML='<div class="empty">No hay citas programadas este día.</div>';return}
+    var groups=[],last=null;
+    items.forEach(function(x){
+      if(last!==x.m.time){groups.push({t:x.m.time,list:[]});last=x.m.time}
+      groups[groups.length-1].list.push(x);
+    });
+    $('#age-list').innerHTML=groups.map(function(g){
+      return '<div class="slot"><div class="stime">'+fmtTime(g.t)+'</div><div class="sitems">'+g.list.map(function(x){
+        var s=st(x.m);
+        return '<div class="sitem"><b>'+esc(x.m.label)+'</b><span class="meta">'+esc(x.f.id)+' · '+esc(x.m.motivo)+'</span><span class="pill '+s+'">'+label(s)+'</span></div>';
+      }).join('')+'</div></div>';
+    }).join('');
+  }
+
+  function pct(n,d){return d?Math.round(n*100/d):null}
+  function renderInd(){
+    var ms=allMembers(),total=ms.length;
+    var rojo=ms.filter(function(m){return st(m)==='rojo'}).length;
+    var vig=total-rojo;
+    var resCount=['lista','celular','formato','resp'].filter(function(k){return S.res[k]}).length;
+    var amar=ms.filter(function(m){return st(m)==='amarillo'});
+    var sent=amar.filter(function(m){return m.reminded}).length;
+    var vals=[
+      {kind:'Estructura',name:'Recursos disponibles',formula:'Recursos disponibles / recursos programados × 100',v:pct(resCount,4),meta:'Meta: 100 %',ok:function(v){return v>=100}},
+      {kind:'Proceso',name:'Recordatorios enviados a tiempo',formula:'Personas con recordatorio / personas con cita en 7 días × 100',v:pct(sent,amar.length),meta:'Meta: 90 % o más',ok:function(v){return v>=90}},
+      {kind:'Resultado',name:'Personas con control al día',formula:'Personas con control vigente / personas de la lista × 100',v:pct(vig,total),meta:null,ok:null},
+      {kind:'Resultado',name:'Personas en rojo recuperadas',formula:'Recuperadas / (recuperadas + personas en rojo hoy) × 100',v:pct(S.recovered,S.recovered+rojo),meta:'Meta: 70 % o más',ok:function(v){return v>=70}}
+    ];
+    $('#ind').innerHTML=vals.map(function(x,i){
+      var v=x.v,metaTxt=x.meta,pill='';
+      if(i===2){
+        var b=parseFloat(S.base);
+        metaTxt='Línea de base: <input id="base" type="number" min="0" max="100" value="'+esc(S.base)+'" placeholder="%" style="width:72px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px" aria-label="Línea de base en porcentaje"> %';
+        if(v!==null&&!isNaN(b))pill=v>b?'<span class="pill verde">Supera la línea de base</span>':'<span class="pill amarillo">Aún no supera la base</span>';
+      }else if(v!==null){
+        pill=x.ok(v)?'<span class="pill verde">Cumple la meta</span>':'<span class="pill amarillo">Por mejorar</span>';
+      }
+      return '<div class="card"><span class="kind">'+x.kind+'</span><h3>'+x.name+'</h3><div class="big">'+(v===null?'—':v+' %')+'</div>'+
+        '<div class="bar" aria-hidden="true"><div style="width:'+(v||0)+'%"></div></div><div class="formula">'+x.formula+'</div>'+
+        '<div class="formula">'+metaTxt+'</div><div>'+pill+'</div></div>';
+    }).join('');
+    var names={lista:'Lista de familias con semáforo',celular:'Celular del servicio con WhatsApp',formato:'Formato único de registro',resp:'Responsable del seguimiento designado'};
+    $('#res').innerHTML=Object.keys(names).map(function(k){
+      return '<label><input type="checkbox" data-res="'+k+'"'+(S.res[k]?' checked':'')+'> '+names[k]+'</label>';
+    }).join('');
+  }
+  function renderAll(){renderTiles();renderList();renderPanel();renderAgenda();renderInd()}
+
+  var TABS=['seg','age','ind'],HASH={seg:'familias',age:'agenda',ind:'indicadores'};
+  function showTab(t){
+    TABS.forEach(function(x){
+      $('#t-'+x).setAttribute('aria-selected',x===t?'true':'false');
+      $('#v-'+x).hidden=(x!==t);
+    });
+    try{history.replaceState(null,'','#'+HASH[t])}catch(e){}
+    if(t==='age')renderAgenda();
+    if(t==='ind')renderInd();
+  }
+  TABS.forEach(function(x){$('#t-'+x).addEventListener('click',function(){showTab(x)})});
+  var h=(location.hash||'').replace('#','');
+  TABS.forEach(function(x){if(HASH[x]===h)showTab(x)});
+
+  $('#tiles').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    ui.filter=b.getAttribute('data-f');renderTiles();renderList();
+  });
+  $('#q').addEventListener('input',function(e){ui.q=e.target.value;renderList()});
+  $('#reset').addEventListener('click',function(){S=seed();save();ui.panel=null;ui.day=firstDay();initCollapsed();renderAll();flash('Ejemplos restaurados.')});
+
+  $('#exp-all').addEventListener('click',function(){ui.collapsed={};renderList()});
+  $('#col-all').addEventListener('click',function(){S.fams.forEach(function(f){ui.collapsed[f.id]=true});renderList()});
+  $('#list').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var act=b.getAttribute('data-act'),fid=b.getAttribute('data-fam'),mid=b.getAttribute('data-mem');
+    var f=findFam(fid);if(!f)return;
+    if(act==='toggle'){ui.collapsed[fid]=!ui.collapsed[fid];renderList()}
+    else if(act==='rem-fam'){ui.panel={type:'compose',fam:fid};renderPanel();var m=$('#msg');if(m)m.focus()}
+    else if(act==='att'){ui.panel={type:'attend',fam:fid,mem:mid};renderPanel();var a=$('#s-next');if(a)a.focus()}
+    else if(act==='resched'){ui.panel={type:'resched',fam:fid,mem:mid};renderPanel();var r=$('#s-next');if(r)r.focus()}
+    else if(act==='phone'){ui.panel={type:'phone',fam:fid};renderPanel();var ph=$('#ph-num');if(ph)ph.focus()}
+    else if(act==='addp'){ui.collapsed[fid]=false;ui.panel={type:'addp',fam:fid};renderList();renderPanel();var l=$('#ap-label');if(l)l.focus()}
+    else if(act==='delm'){
+      var mm=findMem(f,mid);
+      f.members=f.members.filter(function(x){return x.id!==mid});
+      if(!f.members.length)S.fams=S.fams.filter(function(x){return x.id!==fid});
+      save();renderAll();flash((mm?mm.label:'La persona')+' se quitó de la lista.');
+    }else if(act==='delf'){
+      S.fams=S.fams.filter(function(x){return x.id!==fid});
+      save();renderAll();flash('La familia '+fid+' se quitó de la lista.');
+    }
+  });
+  $('#panel').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var act=b.getAttribute('data-act'),p=ui.panel;if(!p)return;
+    var f=findFam(p.fam);
+    if(act==='close'){ui.panel=null;renderPanel()}
+    else if(act==='copy'){
+      var ta=$('#msg');
+      var fb=function(){ta.focus();ta.select();flash('Selecciona el texto y cópialo.')};
+      try{navigator.clipboard.writeText(ta.value).then(function(){flash('Mensaje copiado.')},fb)}catch(err){fb()}
+    }else if(act==='sent'){
+      (p.ids||[]).forEach(function(id){var m=findMem(f,id);if(m)m.reminded=true});
+      save();ui.panel=null;renderAll();flash('Recordatorio registrado como enviado.');
+    }else if(act==='sched-ok'){
+      var d=$('#s-next').value,t=$('#s-time').value;
+      if(!d||!t){$('#s-err').textContent='Elige la fecha y la hora.';return}
+      var probe={next:d,time:t};
+      if(mins(probe)<0){$('#s-err').textContent='Elige una fecha y una hora que todavía no hayan pasado.';return}
+      var m=findMem(f,p.mem);
+      if(m){
+        if(p.type==='attend'&&st(m)==='rojo')S.recovered++;
+        m.next=d;m.time=t;m.reminded=false;save();
+      }
+      var lbl=m?m.label:'';var kind=p.type;
+      ui.panel=null;ui.day=d;renderAll();
+      flash(kind==='attend'?lbl+' quedó al día. Próxima cita: '+fmtDay(d)+', '+fmtTime(t)+'.':'Cita de '+lbl+' reprogramada: '+fmtDay(d)+', '+fmtTime(t)+'.');
+    }else if(act==='phone-from-compose'){ui.panel={type:'phone',fam:p.fam};renderPanel();var pf=$('#ph-num');if(pf)pf.focus()}
+    else if(act==='phone-ok'){
+      var pr=$('#ph-num').value.trim(),pd=normPhone(pr);
+      if(pr&&!phoneOk(pd)){$('#ph-err').textContent='Escribe un celular de 9 dígitos que empiece con 9.';return}
+      f.phone=pd;save();ui.panel=null;renderAll();flash(pd?'Número de WhatsApp guardado.':'Número de WhatsApp quitado.');
+    }else if(act==='addp-ok'){
+      var r=readPerson('ap');
+      if(r.error){$('#ap-err').textContent=r.error;return}
+      f.members.push(r.m);ui.collapsed[f.id]=false;save();ui.panel=null;renderAll();flash(r.m.label+' se agregó a la familia '+f.id+'.');
+    }
+  });
+
+  $('#panel').addEventListener('input',function(e){
+    if(e.target.id!=='msg')return;
+    var a=$('#wa-link'),pp=ui.panel,ff=pp?findFam(pp.fam):null;
+    if(a&&ff&&ff.phone)a.href=waHref(ff.phone,e.target.value);
+  });
+  $('#nf-box').innerHTML=personFields('nf');
+  $('#nf-add').addEventListener('click',function(){
+    var code=$('#nf-code').value.trim().toUpperCase(),zone=$('#nf-zone').value.trim(),rawp=$('#nf-phone').value.trim(),ph=normPhone(rawp),err=$('#nf-err');
+    if(!code){err.textContent='Escribe un código para la familia.';return}
+    if(findFam(code)){err.textContent='Ese código de familia ya existe.';return}
+    if(rawp&&!phoneOk(ph)){err.textContent='Escribe un celular de 9 dígitos que empiece con 9.';return}
+    var r=readPerson('nf');
+    if(r.error){err.textContent=r.error;return}
+    err.textContent='';
+    S.fams.push({id:code,zone:zone,phone:ph,members:[r.m]});save();
+    $('#nf-code').value='';$('#nf-zone').value='';$('#nf-phone').value='';$('#nf-label').value='';$('#nf-age').value='';$('#nf-next').value='';
+    renderAll();flash('La familia '+code+' se agregó a la lista.');
+  });
+
+  function setDay(d){ui.day=iso(d);renderAgenda()}
+  $('#day').addEventListener('change',function(e){if(e.target.value){ui.day=e.target.value;renderAgenda()}});
+  $('#day-prev').addEventListener('click',function(){setDay(addDays(parse(ui.day),-1))});
+  $('#day-next').addEventListener('click',function(){setDay(addDays(parse(ui.day),1))});
+  $('#day-today').addEventListener('click',function(){setDay(today())});
+
+  $('#v-ind').addEventListener('change',function(e){
+    var t=e.target;
+    if(t.id==='base'){S.base=t.value;save();renderInd()}
+    else if(t.getAttribute('data-res')){S.res[t.getAttribute('data-res')]=t.checked;save();renderInd()}
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
+
+</body></html>
