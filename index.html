@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="es">
 <head>
@@ -7,7 +6,7 @@
 <title>CRED al día</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: cabecera, fichas de semáforo por familia, tarjetas de familia con sus personas, agenda por hora e indicadores. */
+/* Layout: cabecera, fichas de semáforo por familia, tarjetas de familia con sus personas y agenda por hora. */
 :root{
   --bg:#f2f6f7; --panel:#ffffff; --fg:#14232b; --muted:#566972; --line:#d5dee2;
   --accent:#0f6e7d; --accent-ink:#ffffff; --accent-soft:#dff0f2;
@@ -44,9 +43,8 @@ h2{font-size:18px}
 p{margin:0}
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
 .lead{color:var(--muted);margin-top:8px;max-width:62ch}
-.note{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:13px}
 button,input,select,textarea{font:inherit;color:inherit}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
 nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
@@ -64,19 +62,19 @@ nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.small{padding:6px 10px;font-size:13px}
+a.btn{display:inline-block;text-decoration:none;color:var(--fg)}
+a.btn.primary{color:var(--accent-ink)}
 
 .list{display:grid;gap:12px}
 .fam{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .fam-head{padding:12px 14px;display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
 .code{font-family:var(--f-head);font-weight:700;font-size:19px;margin-right:6px}
 .meta{color:var(--muted);font-size:13px}
+.meta.sub{display:block}
 .members{display:grid}
 .fam-toggle{background:none;border:0;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;padding:0;flex:1 1 240px;min-width:0}
 .chev{display:inline-block;width:16px;color:var(--muted);transition:transform .15s}
 .fam-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
-.meta.sub{display:block}
-a.btn{display:inline-block;text-decoration:none;color:var(--fg)}
-a.btn.primary{color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 .mem{padding:12px 14px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) auto;gap:8px 16px;align-items:center;border-top:1px solid var(--line)}
 .mem:first-child{border-top:0}
@@ -112,18 +110,6 @@ details.add .inner{padding:0 14px 14px;display:grid;gap:12px}
 .stime{font-family:var(--f-head);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 .sitems{display:grid;gap:8px;min-width:0}
 .sitem{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start}
-.card .big{font-family:var(--f-head);font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.card .formula{font-size:13px;color:var(--muted)}
-.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar>div{height:100%;background:var(--accent)}
-.kind{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--accent)}
-.checks{display:grid;gap:6px}
-.checks label{display:flex;gap:8px;align-items:center;font-size:14px}
-.checks input{width:18px;height:18px;accent-color:var(--accent)}
-footer{color:var(--muted);font-size:13px;max-width:70ch}
 </style>
 <style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
 </head>
@@ -139,14 +125,13 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
   <nav class="tabs" role="tablist" aria-label="Secciones">
     <button role="tab" id="t-seg" aria-selected="true" aria-controls="v-seg">Familias</button>
     <button role="tab" id="t-age" aria-selected="false" aria-controls="v-age">Agenda por hora</button>
-    <button role="tab" id="t-ind" aria-selected="false" aria-controls="v-ind">Indicadores</button>
   </nav>
 
   <section id="v-seg" class="stack" role="tabpanel" aria-labelledby="t-seg">
     <div class="tiles" id="tiles"></div>
     <p class="sumline" id="sumline"></p>
     <div class="toolbar">
-      <input type="search" id="q" placeholder="Buscar familia, zona o iniciales" aria-label="Buscar familia, zona o iniciales" autocomplete="off">
+      <input type="search" id="q" placeholder="Buscar apellidos, zona, iniciales o historia clínica" aria-label="Buscar apellidos, zona, iniciales o historia clínica" autocomplete="off">
       <button class="btn" id="exp-all" type="button">Expandir todo</button>
       <button class="btn" id="col-all" type="button">Contraer todo</button>
       <button class="btn" id="reset" type="button">Restaurar ejemplos</button>
@@ -158,13 +143,14 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
       <summary>Agregar una familia</summary>
       <div class="inner">
         <div class="fields">
-          <label class="f" for="nf-code">Código de la familia<input id="nf-code" maxlength="12" placeholder="F-007" autocomplete="off"></label>
+          <label class="f" for="nf-name">Apellidos de la familia<input id="nf-name" maxlength="40" placeholder="Pérez Gómez" autocomplete="off"></label>
           <label class="f" for="nf-zone">Zona o sector (opcional)<input id="nf-zone" maxlength="20" placeholder="Zona A" autocomplete="off"></label>
-          <label class="f" for="nf-phone">WhatsApp del cuidador (opcional)<input id="nf-phone" type="tel" inputmode="tel" maxlength="16" placeholder="987 654 321" autocomplete="off"></label>
+          <label class="f" for="nf-phone">WhatsApp 1 (opcional)<input id="nf-phone" type="tel" inputmode="tel" maxlength="16" placeholder="987 654 321" autocomplete="off"></label>
+          <label class="f" for="nf-phone2">WhatsApp 2 (opcional)<input id="nf-phone2" type="tel" inputmode="tel" maxlength="16" placeholder="912 345 678" autocomplete="off"></label>
         </div>
         <h3>Primera persona de la familia</h3>
         <div id="nf-box"></div>
-        <p class="meta">Usa iniciales, no el nombre completo. Después puedes agregar más personas a la familia.</p>
+        <p class="meta">Usa iniciales para cada persona. Después puedes agregar más personas a la familia.</p>
         <div class="err" id="nf-err" role="alert"></div>
         <div class="row"><button class="btn primary" id="nf-add" type="button">Agregar familia</button></div>
       </div>
@@ -181,19 +167,11 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
     <p class="sumline" id="age-sum"></p>
     <div class="list" id="age-list"></div>
   </section>
-
-  <section id="v-ind" class="stack" role="tabpanel" aria-labelledby="t-ind" hidden>
-    <div id="ind" class="cards"></div>
-    <div class="card">
-      <h2>Recursos del servicio</h2>
-      <p class="formula">Marca lo que ya tienes. Alimenta el indicador de estructura.</p>
-      <div class="checks" id="res"></div>
-    </div>
-  </section>
+</div>
 
 <script>
 (function(){
-  var KEY='cred-al-dia-v2';
+  var KEY='cred-al-dia-v3',OLD='cred-al-dia-v2';
   function $(s){return document.querySelector(s)}
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function pad(n){return ('0'+n).slice(-2)}
@@ -223,10 +201,12 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
   function phoneOk(d){return /^9\d{8}$/.test(d)}
   function fmtPhone(d){return d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6)}
   function waHref(p,t){return 'https://wa.me/51'+p+'?text='+encodeURIComponent(t)}
+  function phonesOf(f){return [f.phone,f.phone2].filter(Boolean)}
   function ageText(m){
     var u=m.unit==='meses'?(m.age===1?'mes':'meses'):(m.age===1?'año':'años');
     return m.age+' '+u;
   }
+  function hcText(m){return m.hc?'HC '+m.hc:'HC sin registrar'}
   function relText(m){
     var x=mins(m);
     if(x<0){
@@ -244,18 +224,16 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
 
   function seed(){
     var T=today();
-    function m(label,age,unit,motivo,off,time,rem){return {id:uid(),label:label,age:age,unit:unit,motivo:motivo,next:iso(addDays(T,off)),time:time,reminded:!!rem}}
-    return {
-      fams:[
-        {id:'F-001',zone:'Zona A',members:[m('J.P.',4,'meses','CRED + vacuna',-3,'09:00'),m('L.P.',2,'años','CRED',-3,'09:30')]},
-        {id:'F-002',zone:'Zona B',members:[m('M.R.',3,'años','CRED',1,'10:00',true),m('A.R.',8,'meses','Vacuna',1,'10:30',true)]},
-        {id:'F-003',zone:'Zona A',members:[m('C.T.',14,'meses','CRED',-1,'11:00'),m('S.T.',4,'años','CRED',12,'08:30')]},
-        {id:'F-004',zone:'Zona C',members:[m('D.Q.',6,'meses','CRED',20,'08:30'),m('E.Q.',2,'años','CRED',20,'09:00'),m('N.Q.',9,'meses','Vacuna',6,'15:00')]},
-        {id:'F-005',zone:'Zona B',members:[m('V.G.',11,'meses','CRED + vacuna',33,'08:00')]},
-        {id:'F-006',zone:'Zona C',members:[m('H.S.',2,'meses','CRED + vacuna',1,'08:30'),m('K.S.',3,'años','CRED',1,'09:00')]}
-      ],
-      recovered:0,base:'',res:{lista:true,celular:false,formato:true,resp:false}
-    };
+    function m(label,hc,age,unit,motivo,off,time,rem){return {id:uid(),label:label,hc:hc,age:age,unit:unit,motivo:motivo,next:iso(addDays(T,off)),time:time,reminded:!!rem}}
+    function fam(name,zone,members){return {id:uid(),name:name,zone:zone,phone:'',phone2:'',members:members}}
+    return {fams:[
+      fam('Pérez Gómez','Zona A',[m('J.P.','0001',4,'meses','CRED + vacuna',-3,'09:00'),m('L.P.','0002',2,'años','CRED',-3,'09:30')]),
+      fam('Rojas Tapia','Zona B',[m('M.R.','0003',3,'años','CRED',1,'10:00',true),m('A.R.','0004',8,'meses','Vacuna',1,'10:30',true)]),
+      fam('Torres Vásquez','Zona A',[m('C.T.','0005',14,'meses','CRED',-1,'11:00'),m('S.T.','0006',4,'años','CRED',12,'08:30')]),
+      fam('Quispe Huamán','Zona C',[m('D.Q.','0007',6,'meses','CRED',20,'08:30'),m('E.Q.','0008',2,'años','CRED',20,'09:00'),m('N.Q.','0009',9,'meses','Vacuna',6,'15:00')]),
+      fam('García Silva','Zona B',[m('V.G.','0010',11,'meses','CRED + vacuna',33,'08:00')]),
+      fam('Sánchez Díaz','Zona C',[m('H.S.','0011',2,'meses','CRED + vacuna',1,'08:30'),m('K.S.','0012',3,'años','CRED',1,'09:00')])
+    ]};
   }
   function valid(p){
     return p&&Array.isArray(p.fams)&&p.fams.every(function(f){
@@ -263,11 +241,26 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
     });
   }
   function load(){
-    try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(valid(p)){p.recovered=p.recovered||0;p.base=p.base||'';p.res=p.res||{};return p}}}catch(e){}
+    var keys=[KEY,OLD];
+    for(var i=0;i<keys.length;i++){
+      try{
+        var raw=localStorage.getItem(keys[i]);
+        if(raw){
+          var p=JSON.parse(raw);
+          if(valid(p)){
+            p.fams.forEach(function(f){
+              f.name=f.name||f.id;f.phone=f.phone||'';f.phone2=f.phone2||'';
+              f.members.forEach(function(m){m.hc=m.hc||''});
+            });
+            return {fams:p.fams};
+          }
+        }
+      }catch(e){}
+    }
     return seed();
   }
   var S=load();
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({fams:S.fams}))}catch(e){}}
   function firstDay(){
     var t=iso(today()),best=null;
     S.fams.forEach(function(f){f.members.forEach(function(m){if(m.next>=t&&(best===null||m.next<best))best=m.next})});
@@ -288,21 +281,31 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
   function personFields(p){
     return '<div class="fields">'+
       '<label class="f" for="'+p+'-label">Persona (iniciales)<input id="'+p+'-label" maxlength="10" placeholder="J.P." autocomplete="off"></label>'+
+      '<label class="f" for="'+p+'-hc">N.º de historia clínica (opcional)<input id="'+p+'-hc" maxlength="12" placeholder="12345678" autocomplete="off"></label>'+
       '<label class="f" for="'+p+'-age">Edad<input id="'+p+'-age" type="number" min="0" max="110" placeholder="8"></label>'+
       '<label class="f" for="'+p+'-unit">Unidad<select id="'+p+'-unit"><option>meses</option><option>años</option></select></label>'+
       '<label class="f" for="'+p+'-motivo">Pendiente<select id="'+p+'-motivo"><option>CRED</option><option>Vacuna</option><option>CRED + vacuna</option><option>Otro control</option></select></label>'+
       '<label class="f" for="'+p+'-next">Fecha de la cita<input id="'+p+'-next" type="date"></label>'+
       '<label class="f" for="'+p+'-time">Hora de la cita<input id="'+p+'-time" type="time" step="900" value="09:00"></label></div>';
   }
+  function hcOk(v){return /^[A-Z0-9-]+$/.test(v)}
   function readPerson(p){
-    var label=$('#'+p+'-label').value.trim().toUpperCase(),age=$('#'+p+'-age').value,unit=$('#'+p+'-unit').value,
+    var label=$('#'+p+'-label').value.trim().toUpperCase(),hc=$('#'+p+'-hc').value.trim().toUpperCase(),age=$('#'+p+'-age').value,unit=$('#'+p+'-unit').value,
       motivo=$('#'+p+'-motivo').value,next=$('#'+p+'-next').value,time=$('#'+p+'-time').value;
     if(!label)return {error:'Escribe las iniciales de la persona.'};
+    if(hc&&!hcOk(hc))return {error:'La historia clínica solo lleva letras, números y guiones.'};
     if(age===''||+age<0)return {error:'Escribe la edad.'};
     if(unit==='meses'&&+age>60)return {error:'Para más de 60 meses usa años.'};
     if(!next)return {error:'Elige la fecha de la cita.'};
     if(!time)return {error:'Elige la hora de la cita.'};
-    return {m:{id:uid(),label:label,age:+age,unit:unit,motivo:motivo,next:next,time:time,reminded:false}};
+    return {m:{id:uid(),label:label,hc:hc,age:+age,unit:unit,motivo:motivo,next:next,time:time,reminded:false}};
+  }
+  function readPhones(a,b){
+    var r1=$(a).value.trim(),r2=$(b).value.trim(),n1=normPhone(r1),n2=normPhone(r2);
+    if((r1&&!phoneOk(n1))||(r2&&!phoneOk(n2)))return {error:'Cada número debe tener 9 dígitos y empezar con 9.'};
+    if(n1&&n1===n2)return {error:'Los dos números son iguales.'};
+    if(!n1&&n2){n1=n2;n2=''}
+    return {p1:n1,p2:n2};
   }
 
   function queTxt(mo){return mo==='Vacuna'?'la vacuna':mo==='CRED'?'el control de crecimiento y desarrollo':mo==='CRED + vacuna'?'el control de crecimiento y las vacunas':'un control'}
@@ -333,21 +336,22 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
       'Aún no hay familias en la lista.';
   }
   function famHtml(f){
-    var ws=famStatus(f),ms=f.members.slice().sort(byDt),n=f.members.length;
-    var open=!ui.collapsed[f.id],nx=ms[0];
-    return '<article class="fam"><div class="fam-head"><button class="fam-toggle" type="button" data-act="toggle" data-fam="'+esc(f.id)+'" aria-expanded="'+open+'"><span class="chev" aria-hidden="true">▸</span><span><span class="code">'+esc(f.id)+'</span><span class="pill '+ws+'">'+label(ws)+'</span>'+
-      '<span class="meta sub">'+(f.zone?esc(f.zone)+' · ':'')+n+(n===1?' persona':' personas')+' · primera cita: '+fmtDay(nx.next)+', '+fmtTime(nx.time)+'</span><span class="meta sub">'+(f.phone?'WhatsApp '+fmtPhone(f.phone):'Sin número de WhatsApp')+'</span></span></button>'+
-      '<div class="acts"><button class="btn small primary" type="button" data-act="rem-fam" data-fam="'+esc(f.id)+'">Recordar a la familia</button>'+
-      '<button class="btn small" type="button" data-act="phone" data-fam="'+esc(f.id)+'">'+(f.phone?'Editar WhatsApp':'Agregar WhatsApp')+'</button>'+
-      '<button class="btn small" type="button" data-act="addp" data-fam="'+esc(f.id)+'">Agregar persona</button>'+
-      '<button class="btn small" type="button" data-act="delf" data-fam="'+esc(f.id)+'">Quitar familia</button></div></div>'+
+    var ws=famStatus(f),ms=f.members.slice().sort(byDt),n=f.members.length,ph=phonesOf(f);
+    var open=!ui.collapsed[f.id],nx=ms[0],id=esc(f.id);
+    return '<article class="fam"><div class="fam-head"><button class="fam-toggle" type="button" data-act="toggle" data-fam="'+id+'" aria-expanded="'+open+'"><span class="chev" aria-hidden="true">▸</span><span><span class="code">'+esc(f.name)+'</span><span class="pill '+ws+'">'+label(ws)+'</span>'+
+      '<span class="meta sub">'+(f.zone?esc(f.zone)+' · ':'')+n+(n===1?' persona':' personas')+' · primera cita: '+fmtDay(nx.next)+', '+fmtTime(nx.time)+'</span><span class="meta sub">'+(ph.length?'WhatsApp '+ph.map(fmtPhone).join(' · '):'Sin número de WhatsApp')+'</span></span></button>'+
+      '<div class="acts"><button class="btn small primary" type="button" data-act="rem-fam" data-fam="'+id+'">Recordar a la familia</button>'+
+      '<button class="btn small" type="button" data-act="phone" data-fam="'+id+'">'+(ph.length?'Editar WhatsApp':'Agregar WhatsApp')+'</button>'+
+      '<button class="btn small" type="button" data-act="addp" data-fam="'+id+'">Agregar persona</button>'+
+      '<button class="btn small" type="button" data-act="delf" data-fam="'+id+'">Quitar familia</button></div></div>'+
       '<div class="members"'+(open?'':' hidden')+'>'+ms.map(function(m){
-        var s=st(m);
-        return '<div class="mem"><div><div class="mname">'+esc(m.label)+'</div><div class="meta">'+esc(ageText(m))+' · '+esc(m.motivo)+'</div></div>'+
+        var s=st(m),mid=esc(m.id);
+        return '<div class="mem"><div><div class="mname">'+esc(m.label)+'</div><div class="meta">'+esc(ageText(m))+' · '+esc(m.motivo)+'</div><div class="meta">'+esc(hcText(m))+'</div></div>'+
           '<div class="when"><span class="pill '+s+'">'+label(s)+'</span> '+relText(m)+'<small>'+fmtDay(m.next)+' · '+fmtTime(m.time)+(m.reminded?' · <span class="tag">Recordatorio enviado</span>':'')+'</small></div>'+
-          '<div class="acts"><button class="btn small" type="button" data-act="att" data-fam="'+esc(f.id)+'" data-mem="'+esc(m.id)+'">Asistió</button>'+
-          '<button class="btn small" type="button" data-act="resched" data-fam="'+esc(f.id)+'" data-mem="'+esc(m.id)+'">Reprogramar</button>'+
-          '<button class="btn small" type="button" data-act="delm" data-fam="'+esc(f.id)+'" data-mem="'+esc(m.id)+'" aria-label="Quitar a '+esc(m.label)+'">Quitar</button></div></div>';
+          '<div class="acts"><button class="btn small" type="button" data-act="att" data-fam="'+id+'" data-mem="'+mid+'">Asistió</button>'+
+          '<button class="btn small" type="button" data-act="resched" data-fam="'+id+'" data-mem="'+mid+'">Reprogramar</button>'+
+          '<button class="btn small" type="button" data-act="hc" data-fam="'+id+'" data-mem="'+mid+'">Historia clínica</button>'+
+          '<button class="btn small" type="button" data-act="delm" data-fam="'+id+'" data-mem="'+mid+'" aria-label="Quitar a '+esc(m.label)+'">Quitar</button></div></div>';
       }).join('')+'</div></article>';
   }
   function renderList(){
@@ -356,8 +360,9 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
       if(ui.filter!=='todos'&&famStatus(f)!==ui.filter)return false;
       if(!q)return true;
       var qd=q.replace(/\D/g,'');
-      return f.id.toLowerCase().indexOf(q)>-1||(f.zone||'').toLowerCase().indexOf(q)>-1||(qd.length>2&&(f.phone||'').indexOf(qd)>-1)||
-        f.members.some(function(m){return m.label.toLowerCase().indexOf(q)>-1});
+      return f.name.toLowerCase().indexOf(q)>-1||(f.zone||'').toLowerCase().indexOf(q)>-1||
+        (qd.length>2&&phonesOf(f).some(function(n){return n.indexOf(qd)>-1}))||
+        f.members.some(function(m){return m.label.toLowerCase().indexOf(q)>-1||(m.hc||'').toLowerCase().indexOf(q)>-1});
     });
     items.sort(function(a,b){
       var sa=famStatus(a),sb=famStatus(b);
@@ -377,18 +382,22 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
     var f=findFam(p.fam),m=p.mem?findMem(f,p.mem):null;
     if(!f||(p.mem&&!m)){ui.panel=null;box.innerHTML='';return}
     if(p.type==='compose'){
-      var r=famMsg(f);p.ids=r.ids;
-      box.innerHTML='<div class="panel"><h2>Recordatorio para la familia '+esc(f.id)+'</h2>'+
+      var r=famMsg(f),ph=phonesOf(f);p.ids=r.ids;
+      var wa=ph.length?
+        '<div class="row">'+ph.map(function(n,i){
+          return '<a class="btn primary wa-link" data-i="'+i+'" href="'+waHref(n,r.text)+'" target="_blank" rel="noopener">Abrir WhatsApp '+(ph.length>1?(i+1)+': ':'')+fmtPhone(n)+'</a>';
+        }).join('')+'</div><p class="meta">Se abre el chat con el mensaje listo; tú decides si lo envías. Después marca el recordatorio como enviado.</p>':
+        '<p class="meta">Esta familia no tiene número de WhatsApp. <button class="btn small" type="button" data-act="phone-from-compose">Agregar número</button></p>';
+      box.innerHTML='<div class="panel"><h2>Recordatorio para la familia '+esc(f.name)+'</h2>'+
         '<p class="meta">Un solo mensaje con las citas y la hora de cada persona. Cópialo para WhatsApp o léelo en la llamada; puedes editarlo antes.</p>'+
-        '<textarea id="msg" aria-label="Mensaje de recordatorio">'+esc(r.text)+'</textarea>'+
-        (f.phone?'<div class="row"><a class="btn primary" id="wa-link" href="'+waHref(f.phone,r.text)+'" target="_blank" rel="noopener">Abrir WhatsApp de '+fmtPhone(f.phone)+'</a></div><p class="meta">Se abre el chat con el mensaje listo; tú decides si lo envías. Después marca el recordatorio como enviado.</p>':'<p class="meta">Esta familia no tiene número de WhatsApp. <button class="btn small" type="button" data-act="phone-from-compose">Agregar número</button></p>')+
-        '<div class="row"><button class="btn'+(f.phone?'':' primary')+'" type="button" data-act="copy">Copiar mensaje</button>'+
+        '<textarea id="msg" aria-label="Mensaje de recordatorio">'+esc(r.text)+'</textarea>'+wa+
+        '<div class="row"><button class="btn'+(ph.length?'':' primary')+'" type="button" data-act="copy">Copiar mensaje</button>'+
         '<button class="btn" type="button" data-act="sent">Marcar como enviado</button>'+
         '<button class="btn" type="button" data-act="close">Cerrar</button></div></div>';
     }else if(p.type==='attend'||p.type==='resched'){
       var isAtt=p.type==='attend';
       var d=iso(addDays(today(),isAtt?30:1)),t=m.time||'09:00';
-      box.innerHTML='<div class="panel"><h2>'+(isAtt?'Registrar asistencia de ':'Reprogramar la cita de ')+esc(m.label)+' ('+esc(f.id)+')</h2>'+
+      box.innerHTML='<div class="panel"><h2>'+(isAtt?'Registrar asistencia de ':'Reprogramar la cita de ')+esc(m.label)+' ('+esc(f.name)+')</h2>'+
         '<div class="fields"><label class="f" for="s-next">'+(isAtt?'Próxima cita':'Nueva fecha')+'<input id="s-next" type="date" value="'+d+'" min="'+iso(today())+'"></label>'+
         '<label class="f" for="s-time">Hora<input id="s-time" type="time" step="900" value="'+esc(t)+'"></label></div>'+
         '<p class="meta">'+(isAtt?'La fecha sugerida es un ejemplo. Anota la que corresponda según el calendario de la persona.':'La cita vuelve a quedar programada y se borra el recordatorio anterior.')+'</p>'+
@@ -396,21 +405,28 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
         '<div class="row"><button class="btn primary" type="button" data-act="sched-ok">'+(isAtt?'Confirmar asistencia':'Guardar nueva cita')+'</button>'+
         '<button class="btn" type="button" data-act="close">Cancelar</button></div></div>';
     }else if(p.type==='phone'){
-      box.innerHTML='<div class="panel"><h2>WhatsApp de la familia '+esc(f.id)+'</h2>'+
-        '<label class="f" for="ph-num">Celular (9 dígitos)<input id="ph-num" type="tel" inputmode="tel" maxlength="16" placeholder="987 654 321" value="'+esc(f.phone?fmtPhone(f.phone):'')+'" autocomplete="off"></label>'+
-        '<p class="meta">Pide el consentimiento de la familia para escribirle. El número se guarda solo en este navegador. Déjalo vacío para quitarlo.</p>'+
+      box.innerHTML='<div class="panel"><h2>WhatsApp de la familia '+esc(f.name)+'</h2>'+
+        '<div class="fields"><label class="f" for="ph-num">WhatsApp 1<input id="ph-num" type="tel" inputmode="tel" maxlength="16" placeholder="987 654 321" value="'+esc(f.phone?fmtPhone(f.phone):'')+'" autocomplete="off"></label>'+
+        '<label class="f" for="ph-num2">WhatsApp 2 (opcional)<input id="ph-num2" type="tel" inputmode="tel" maxlength="16" placeholder="912 345 678" value="'+esc(f.phone2?fmtPhone(f.phone2):'')+'" autocomplete="off"></label></div>'+
+        '<p class="meta">Celulares de 9 dígitos que empiezan con 9. Los números se guardan solo en este navegador. Déjalos vacíos para quitarlos.</p>'+
         '<div class="err" id="ph-err" role="alert"></div>'+
-        '<div class="row"><button class="btn primary" type="button" data-act="phone-ok">Guardar número</button>'+
+        '<div class="row"><button class="btn primary" type="button" data-act="phone-ok">Guardar números</button>'+
+        '<button class="btn" type="button" data-act="close">Cancelar</button></div></div>';
+    }else if(p.type==='hc'){
+      box.innerHTML='<div class="panel"><h2>Historia clínica de '+esc(m.label)+' ('+esc(f.name)+')</h2>'+
+        '<label class="f" for="hc-num">N.º de historia clínica<input id="hc-num" maxlength="12" placeholder="12345678" value="'+esc(m.hc||'')+'" autocomplete="off"></label>'+
+        '<p class="meta">Solo letras, números y guiones. Déjalo vacío para quitarlo.</p>'+
+        '<div class="err" id="hc-err" role="alert"></div>'+
+        '<div class="row"><button class="btn primary" type="button" data-act="hc-ok">Guardar historia clínica</button>'+
         '<button class="btn" type="button" data-act="close">Cancelar</button></div></div>';
     }else if(p.type==='addp'){
-      box.innerHTML='<div class="panel"><h2>Agregar persona a la familia '+esc(f.id)+'</h2>'+personFields('ap')+
+      box.innerHTML='<div class="panel"><h2>Agregar persona a la familia '+esc(f.name)+'</h2>'+personFields('ap')+
         '<div class="err" id="ap-err" role="alert"></div>'+
         '<div class="row"><button class="btn primary" type="button" data-act="addp-ok">Agregar persona</button>'+
         '<button class="btn" type="button" data-act="close">Cancelar</button></div></div>';
     }
   }
 
-  var DAYS=[];
   function renderAgenda(){
     $('#day').value=ui.day;
     var items=[];
@@ -428,46 +444,13 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
     $('#age-list').innerHTML=groups.map(function(g){
       return '<div class="slot"><div class="stime">'+fmtTime(g.t)+'</div><div class="sitems">'+g.list.map(function(x){
         var s=st(x.m);
-        return '<div class="sitem"><b>'+esc(x.m.label)+'</b><span class="meta">'+esc(x.f.id)+' · '+esc(x.m.motivo)+'</span><span class="pill '+s+'">'+label(s)+'</span></div>';
+        return '<div class="sitem"><b>'+esc(x.m.label)+'</b><span class="meta">'+esc(x.f.name)+' · '+esc(x.m.motivo)+' · '+esc(hcText(x.m))+'</span><span class="pill '+s+'">'+label(s)+'</span></div>';
       }).join('')+'</div></div>';
     }).join('');
   }
+  function renderAll(){renderTiles();renderList();renderPanel();renderAgenda()}
 
-  function pct(n,d){return d?Math.round(n*100/d):null}
-  function renderInd(){
-    var ms=allMembers(),total=ms.length;
-    var rojo=ms.filter(function(m){return st(m)==='rojo'}).length;
-    var vig=total-rojo;
-    var resCount=['lista','celular','formato','resp'].filter(function(k){return S.res[k]}).length;
-    var amar=ms.filter(function(m){return st(m)==='amarillo'});
-    var sent=amar.filter(function(m){return m.reminded}).length;
-    var vals=[
-      {kind:'Estructura',name:'Recursos disponibles',formula:'Recursos disponibles / recursos programados × 100',v:pct(resCount,4),meta:'Meta: 100 %',ok:function(v){return v>=100}},
-      {kind:'Proceso',name:'Recordatorios enviados a tiempo',formula:'Personas con recordatorio / personas con cita en 7 días × 100',v:pct(sent,amar.length),meta:'Meta: 90 % o más',ok:function(v){return v>=90}},
-      {kind:'Resultado',name:'Personas con control al día',formula:'Personas con control vigente / personas de la lista × 100',v:pct(vig,total),meta:null,ok:null},
-      {kind:'Resultado',name:'Personas en rojo recuperadas',formula:'Recuperadas / (recuperadas + personas en rojo hoy) × 100',v:pct(S.recovered,S.recovered+rojo),meta:'Meta: 70 % o más',ok:function(v){return v>=70}}
-    ];
-    $('#ind').innerHTML=vals.map(function(x,i){
-      var v=x.v,metaTxt=x.meta,pill='';
-      if(i===2){
-        var b=parseFloat(S.base);
-        metaTxt='Línea de base: <input id="base" type="number" min="0" max="100" value="'+esc(S.base)+'" placeholder="%" style="width:72px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px" aria-label="Línea de base en porcentaje"> %';
-        if(v!==null&&!isNaN(b))pill=v>b?'<span class="pill verde">Supera la línea de base</span>':'<span class="pill amarillo">Aún no supera la base</span>';
-      }else if(v!==null){
-        pill=x.ok(v)?'<span class="pill verde">Cumple la meta</span>':'<span class="pill amarillo">Por mejorar</span>';
-      }
-      return '<div class="card"><span class="kind">'+x.kind+'</span><h3>'+x.name+'</h3><div class="big">'+(v===null?'—':v+' %')+'</div>'+
-        '<div class="bar" aria-hidden="true"><div style="width:'+(v||0)+'%"></div></div><div class="formula">'+x.formula+'</div>'+
-        '<div class="formula">'+metaTxt+'</div><div>'+pill+'</div></div>';
-    }).join('');
-    var names={lista:'Lista de familias con semáforo',celular:'Celular del servicio con WhatsApp',formato:'Formato único de registro',resp:'Responsable del seguimiento designado'};
-    $('#res').innerHTML=Object.keys(names).map(function(k){
-      return '<label><input type="checkbox" data-res="'+k+'"'+(S.res[k]?' checked':'')+'> '+names[k]+'</label>';
-    }).join('');
-  }
-  function renderAll(){renderTiles();renderList();renderPanel();renderAgenda();renderInd()}
-
-  var TABS=['seg','age','ind'],HASH={seg:'familias',age:'agenda',ind:'indicadores'};
+  var TABS=['seg','age'],HASH={seg:'familias',age:'agenda'};
   function showTab(t){
     TABS.forEach(function(x){
       $('#t-'+x).setAttribute('aria-selected',x===t?'true':'false');
@@ -475,7 +458,6 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
     });
     try{history.replaceState(null,'','#'+HASH[t])}catch(e){}
     if(t==='age')renderAgenda();
-    if(t==='ind')renderInd();
   }
   TABS.forEach(function(x){$('#t-'+x).addEventListener('click',function(){showTab(x)})});
   var h=(location.hash||'').replace('#','');
@@ -498,6 +480,7 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
     else if(act==='rem-fam'){ui.panel={type:'compose',fam:fid};renderPanel();var m=$('#msg');if(m)m.focus()}
     else if(act==='att'){ui.panel={type:'attend',fam:fid,mem:mid};renderPanel();var a=$('#s-next');if(a)a.focus()}
     else if(act==='resched'){ui.panel={type:'resched',fam:fid,mem:mid};renderPanel();var r=$('#s-next');if(r)r.focus()}
+    else if(act==='hc'){ui.panel={type:'hc',fam:fid,mem:mid};renderPanel();var hh=$('#hc-num');if(hh)hh.focus()}
     else if(act==='phone'){ui.panel={type:'phone',fam:fid};renderPanel();var ph=$('#ph-num');if(ph)ph.focus()}
     else if(act==='addp'){ui.collapsed[fid]=false;ui.panel={type:'addp',fam:fid};renderList();renderPanel();var l=$('#ap-label');if(l)l.focus()}
     else if(act==='delm'){
@@ -506,8 +489,9 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
       if(!f.members.length)S.fams=S.fams.filter(function(x){return x.id!==fid});
       save();renderAll();flash((mm?mm.label:'La persona')+' se quitó de la lista.');
     }else if(act==='delf'){
+      var nm=f.name;
       S.fams=S.fams.filter(function(x){return x.id!==fid});
-      save();renderAll();flash('La familia '+fid+' se quitó de la lista.');
+      save();renderAll();flash('La familia '+nm+' se quitó de la lista.');
     }
   });
   $('#panel').addEventListener('click',function(e){
@@ -528,42 +512,49 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
       var probe={next:d,time:t};
       if(mins(probe)<0){$('#s-err').textContent='Elige una fecha y una hora que todavía no hayan pasado.';return}
       var m=findMem(f,p.mem);
-      if(m){
-        if(p.type==='attend'&&st(m)==='rojo')S.recovered++;
-        m.next=d;m.time=t;m.reminded=false;save();
-      }
+      if(m){m.next=d;m.time=t;m.reminded=false;save()}
       var lbl=m?m.label:'';var kind=p.type;
       ui.panel=null;ui.day=d;renderAll();
       flash(kind==='attend'?lbl+' quedó al día. Próxima cita: '+fmtDay(d)+', '+fmtTime(t)+'.':'Cita de '+lbl+' reprogramada: '+fmtDay(d)+', '+fmtTime(t)+'.');
     }else if(act==='phone-from-compose'){ui.panel={type:'phone',fam:p.fam};renderPanel();var pf=$('#ph-num');if(pf)pf.focus()}
     else if(act==='phone-ok'){
-      var pr=$('#ph-num').value.trim(),pd=normPhone(pr);
-      if(pr&&!phoneOk(pd)){$('#ph-err').textContent='Escribe un celular de 9 dígitos que empiece con 9.';return}
-      f.phone=pd;save();ui.panel=null;renderAll();flash(pd?'Número de WhatsApp guardado.':'Número de WhatsApp quitado.');
+      var rp=readPhones('#ph-num','#ph-num2');
+      if(rp.error){$('#ph-err').textContent=rp.error;return}
+      f.phone=rp.p1;f.phone2=rp.p2;save();ui.panel=null;renderAll();
+      flash(rp.p1?'Números de WhatsApp guardados.':'Números de WhatsApp quitados.');
+    }else if(act==='hc-ok'){
+      var hv=$('#hc-num').value.trim().toUpperCase();
+      if(hv&&!hcOk(hv)){$('#hc-err').textContent='Solo letras, números y guiones.';return}
+      var hm=findMem(f,p.mem);
+      if(hm){hm.hc=hv;save()}
+      ui.panel=null;renderAll();flash(hv?'Historia clínica guardada.':'Historia clínica quitada.');
     }else if(act==='addp-ok'){
       var r=readPerson('ap');
       if(r.error){$('#ap-err').textContent=r.error;return}
-      f.members.push(r.m);ui.collapsed[f.id]=false;save();ui.panel=null;renderAll();flash(r.m.label+' se agregó a la familia '+f.id+'.');
+      f.members.push(r.m);ui.collapsed[f.id]=false;save();ui.panel=null;renderAll();flash(r.m.label+' se agregó a la familia '+f.name+'.');
     }
   });
 
   $('#panel').addEventListener('input',function(e){
     if(e.target.id!=='msg')return;
-    var a=$('#wa-link'),pp=ui.panel,ff=pp?findFam(pp.fam):null;
-    if(a&&ff&&ff.phone)a.href=waHref(ff.phone,e.target.value);
+    var pp=ui.panel,ff=pp?findFam(pp.fam):null;if(!ff)return;
+    var ph=phonesOf(ff);
+    document.querySelectorAll('.wa-link').forEach(function(a){
+      var n=ph[+a.getAttribute('data-i')];if(n)a.href=waHref(n,e.target.value);
+    });
   });
   $('#nf-box').innerHTML=personFields('nf');
   $('#nf-add').addEventListener('click',function(){
-    var code=$('#nf-code').value.trim().toUpperCase(),zone=$('#nf-zone').value.trim(),rawp=$('#nf-phone').value.trim(),ph=normPhone(rawp),err=$('#nf-err');
-    if(!code){err.textContent='Escribe un código para la familia.';return}
-    if(findFam(code)){err.textContent='Ese código de familia ya existe.';return}
-    if(rawp&&!phoneOk(ph)){err.textContent='Escribe un celular de 9 dígitos que empiece con 9.';return}
+    var name=$('#nf-name').value.trim(),zone=$('#nf-zone').value.trim(),err=$('#nf-err');
+    if(!name){err.textContent='Escribe los apellidos de la familia.';return}
+    var rp=readPhones('#nf-phone','#nf-phone2');
+    if(rp.error){err.textContent=rp.error;return}
     var r=readPerson('nf');
     if(r.error){err.textContent=r.error;return}
     err.textContent='';
-    S.fams.push({id:code,zone:zone,phone:ph,members:[r.m]});save();
-    $('#nf-code').value='';$('#nf-zone').value='';$('#nf-phone').value='';$('#nf-label').value='';$('#nf-age').value='';$('#nf-next').value='';
-    renderAll();flash('La familia '+code+' se agregó a la lista.');
+    S.fams.push({id:uid(),name:name,zone:zone,phone:rp.p1,phone2:rp.p2,members:[r.m]});save();
+    ['#nf-name','#nf-zone','#nf-phone','#nf-phone2','#nf-label','#nf-hc','#nf-age','#nf-next'].forEach(function(s){$(s).value=''});
+    renderAll();flash('La familia '+name+' se agregó a la lista.');
   });
 
   function setDay(d){ui.day=iso(d);renderAgenda()}
@@ -572,16 +563,8 @@ footer{color:var(--muted);font-size:13px;max-width:70ch}
   $('#day-next').addEventListener('click',function(){setDay(addDays(parse(ui.day),1))});
   $('#day-today').addEventListener('click',function(){setDay(today())});
 
-  $('#v-ind').addEventListener('change',function(e){
-    var t=e.target;
-    if(t.id==='base'){S.base=t.value;save();renderInd()}
-    else if(t.getAttribute('data-res')){S.res[t.getAttribute('data-res')]=t.checked;save();renderInd()}
-  });
-
   renderAll();
 })();
 </script>
 </body>
 </html>
-
-</body></html>
